@@ -17,194 +17,192 @@
   </header>
 
   <section class="ja">
-    
-    
+
     <h2>概要</h2>
     <p>
-      ETロボコンに参加し、ロボットの制御プログラムの設計・実装に取り組んだ。
-      モデルベース開発に基づいてシステム設計を行い、
-      ロボットの安定した走行および課題達成を目指した。
+      研究室のチームで、ETロボコン（デベロッパー部門プライマリクラス、関西・北陸地区）に2年続けて出場した。
+      コースに引かれたラインに沿って走行体を自律走行させ、ラインのない区間や物体の運搬などの難所を攻略する競技である。
+      私はC++で走行体の制御プログラムを書き、チーム全体の設計図（UML）を取りまとめた。
+      初出場の年は本番で脱線しながらも関西北陸地区7位に入り、翌年はその失敗の原因を設計に組み込んでダブルループの攻略に取り組んだ。
     </p>
+    <div class="tags">
+      <span>C / C++（組込み開発）</span><span>UML（モデルベース開発）</span><span>PID制御</span><span>実走による検証</span>
+    </div>
 
+    <h2>考えたこと・行動したこと</h2>
 
+    <div class="step">
+      <h3>1. 知識ゼロからの立ち上げ</h3>
+      <p><span class="label">課題</span>コロナ禍で研究室の技術や資料の引き継ぎが途絶え、全員が制御の知識ゼロからのスタートだった。</p>
+      <p><span class="label">考えたこと</span>何がどう動くのか分からないまま役割を分けても、開発は進まない。まずプログラムの全体像をつかむことが先だと考えた。</p>
+      <p><span class="label">行動</span>プログラムが得意な仲間と二人で、運営が配る基本プログラムを全て読んだ。センサの値の取り方、ファイル同士のつながり、PID制御の考え方を一人ずつまとめ、二人で認識をすり合わせてから資料にしてチームへ共有した。その間、他のメンバーには競技ルールの整理を任せた。</p>
+    </div>
 
-   
-    
-    <h2>背景・課題</h2>
-    <p>
-      ロボット制御では、リアルタイム性やセンサのノイズなどの影響を受けるため、
-      安定した動作を実現することが難しいという課題があった。
-      また、コロナ禍が挟まり研究室にロボコンに関する知識がゼロだったため、独学でロボット制御に関する知識を学習する必要があった。
-      
-      
-    </p>
+    <div class="step">
+      <h3>2. 複雑すぎる設計図</h3>
+      <p><span class="label">課題</span>授業で学んだUMLは簡単なシステムの図だけで、複数のファイルにまたがる設計は難易度が格段に高かった。</p>
+      <p><span class="label">考えたこと</span>一度に全体を描こうとするから描けない。動く最小単位から始めて広げれば、全員が同じ理解のまま開発できると考えた。</p>
+      <p><span class="label">行動</span>カラーセンサで値を取る、値を処理する、タイヤを動かすという最小単位の処理だけを設計図にし、全員でその通りに実装した。そこへ難所ごとの処理を足して全体の設計図に広げ、最も苦労した処理の切り替えはswitch文で表した。私は全体の設計図と、ラインのない目標地点まで物体を運ぶ難所の実装を担当した。</p>
+    </div>
 
+    <div class="step">
+      <h3>3. 攻略ルートをめぐる意見の対立</h3>
+      <p><span class="label">課題</span>八の字ループの攻略で、ラインに沿って走る攻略1と、ラインを無視して最短距離を走る攻略2で意見が割れた。</p>
+      <p><span class="label">考えたこと</span>感覚に基づく意見にも、言語化できる理由がある。同じ設計図の上で比べれば、議論の土台をそろえられると考えた。</p>
+      <p><span class="label">行動</span>両案の走行ルートを設計図に描き、脱線リスクのある箇所を書き出して、攻略時間・脱線リスク箇所・実装難度という共通の物差しで比べることを提案した。遅くてもリスクの少ない攻略1なら確実に走り切り、制限時間にも間に合うと判断でき、全員が納得したうえで攻略1を採用した。</p>
+      <table class="simple">
+        <tr><th></th><th>攻略1（採用）</th><th>攻略2</th></tr>
+        <tr><td>攻略時間</td><td>遅い</td><td>早い</td></tr>
+        <tr><td>脱線リスク箇所</td><td>4箇所</td><td>9箇所</td></tr>
+        <tr><td>実装難度</td><td>易</td><td>難</td></tr>
+      </table>
+    </div>
 
-    
-    
-    <h2>取り組み</h2>
-    <p>
-      UMLを用いた設計を行い、システム全体の構造を整理した。
-      その上で、センサ情報をもとにロボットの動作を制御するプログラムを実装し、
-      試走と改善を繰り返しながら精度向上を図った。
-    </p>
+    <div class="step">
+      <h3>4. 本番での脱線を、次の年の設計に組み込む</h3>
+      <p><span class="label">課題</span>練習では走り切れたが、本番では脱線した。</p>
+      <p><span class="label">考えたこと</span>場当たりで直すのではなく、練習と本番で何が違ったのかを洗い出した。車検で重量不足を指摘されて急きょ大きい電池に替え、重心がずれたこと。マップの張り方や下に敷く材質が違い、摩擦が変わって曲がりすぎたこと。会場の照明が黄色がかっており、カラーセンサの値が変わったこと。どれも練習環境に合わせすぎていたことが原因だった。</p>
+      <p><span class="label">行動</span>翌年はダブルループの攻略を担当し、変わる条件を先に設計に入れた。</p>
+      <ul>
+        <li>コースを8つのシーンに分け、シーンごとに走行方法と終了条件を切り替える設計にした。シーン情報をリストで一括管理し、走行クラスを抽象クラスにして、シーンの追加やコース変更に対応できる構造にした。</li>
+        <li>照明による色の誤検知を想定し、走行距離の条件を満たしてから色を判定し、色も規定回数見えたときだけ確定する複合条件にした。慣性でラインから外れるリスクにはPID制御で備えた。</li>
+        <li>走る側を切り替える青い線でコースアウトする問題は、センサの明度から原因を調べ、切り替えの間に旋回走行を挟んだ。旋回の止め方と左右の出力差は実走で比べて決めた。</li>
+      </ul>
+      <table class="simple">
+        <tr><th>旋回の止め方</th><th>成功／5回</th></tr>
+        <tr><td>走行距離で止める</td><td>5回</td></tr>
+        <tr><td>反対側の白で止める</td><td>3回</td></tr>
+      </table>
+      <table class="simple">
+        <tr><th>左右の出力差</th><th>2</th><th>4</th><th>6</th><th>8</th></tr>
+        <tr><td>切り替え後の走り</td><td>コースアウト</td><td>ぶれる</td><td>ぶれない</td><td>ぶれる</td></tr>
+      </table>
+    </div>
 
-    <p>
-      また、チーム内での役割分担やコミュニケーションを重視し、
-      問題の共有と迅速な改善に取り組んだ。
-    </p>
-    
     <div class="figure">
       <iframe width="560" height="315" src="https://www.youtube.com/embed/qJIruw_DQHg?si=nBfgjPWEZsaWlp8N" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      
       <p>動画1：制作したロボットの走行動画（視点1）</p>
       <p>youtubeで限定公開にしているため、「youtubeで動画を見る」を押して頂くとyoutubeで閲覧できます。</p>
     </div>
     <div class="figure">
       <iframe width="451" height="802" src="https://www.youtube.com/embed/y_-Y31C6I7Q" title="ETrobo2" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      
       <p>動画2：制作したロボットの走行動画（視点２）</p>
       <p>youtubeで限定公開にしているため、「youtubeで動画を見る」を押して頂くとyoutubeで閲覧できます。</p>
     </div>
-    
+
     <div class="figure">
-    <iframe src="../images/PRI_124_TK217.pdf" width="100%" height="600px"></iframe>
-    <p>資料１：実際に提出したUMLモデル図資料（上記の動画とは別の年代のため、振る舞いが別）</p>
-    
+      <iframe src="../images/PRI_124_TK217.pdf" width="100%" height="600px"></iframe>
+      <p>資料１：実際に提出したUMLモデル図資料（ダブルループ攻略。上記の動画とは別の年代のため、振る舞いが別）</p>
     </div>
 
-
-
-    
-        
     <h2>成果</h2>
+    <p class="result">関西北陸地区 7位</p>
     <p>
-      設計に基づいた安定した制御を実現し、競技課題の達成に貢献した。
-      また、モデルベース開発のプロセスを実践的に経験することができ、関西北陸地区7位になった。
+      知識ゼロから始めたチームで、初出場ながら関西北陸地区7位に入った。
+      翌年は、脱線の原因を先に想定したダブルループの設計をUMLモデル図にまとめて提出した。
     </p>
 
-
-
-    
-    
     <h2>得られた学び</h2>
     <p>
-      本経験を通じて、実装前の設計がシステムの品質に大きく影響することを学んだ。
-      また、チーム開発における情報共有や役割分担の重要性を実感した。
+      未経験の課題でも、小さく分けてまず形にし、図で見える化して比べながら改善を重ねれば、チームは同じ方向に進めると学んだ。
+      また、うまくいかなかった原因を確かめて次の設計に組み込むことで、場当たりの修正から抜け出せることを実感した。
     </p>
-
-
 
     <a href="../index.html">← 戻る</a>
   </section>
 
 <section class="en">
 
-
   <h2>Overview</h2>
   <p>
-    I participated in the ET Robocon competition,
-    where I worked on the design and implementation of robot control programs.
-    Based on model-based development,
-    I designed the system architecture with the goal of achieving stable robot operation
-    and completing competition tasks successfully.
+    With my laboratory team, I competed in the ET Robocon (Developer Division, Primary Class, Kansai-Hokuriku region) for two consecutive years.
+    In this competition, a robot autonomously follows lines on a course and must clear difficult sections, such as areas without lines or tasks that require carrying objects.
+    I wrote the robot's control programs in C++ and coordinated the team's overall design diagrams (UML).
+    In our first year, we placed 7th in the Kansai-Hokuriku region despite a derailment in the final run, and in the following year I built the causes of that failure into the design for the double-loop section.
   </p>
+  <div class="tags">
+    <span>C / C++ (Embedded)</span><span>UML (Model-Based Development)</span><span>PID Control</span><span>Testing on the Real Course</span>
+  </div>
 
+  <h2>How I Thought and Acted</h2>
 
+  <div class="step">
+    <h3>1. Starting from zero knowledge</h3>
+    <p><span class="label">Challenge</span>Because of COVID-19, the lab's know-how and documents had not been handed down, and none of us knew anything about robot control.</p>
+    <p><span class="label">Thinking</span>Dividing up roles would not help while nobody understood how the system worked. Understanding the whole program had to come first.</p>
+    <p><span class="label">Action</span>Together with a teammate who was good at programming, I read every file of the sample program provided by the organizers. We each summarized how sensor values are read, how the files connect, and how PID control works, aligned our understanding, and shared it with the team as documentation. Meanwhile, the other members organized the competition rules.</p>
+  </div>
 
+  <div class="step">
+    <h3>2. A design that was too complex</h3>
+    <p><span class="label">Challenge</span>In class we had only drawn UML for simple systems; designing across many files was far more difficult.</p>
+    <p><span class="label">Thinking</span>The diagram was impossible to draw all at once. Starting from the smallest working unit and expanding it would let everyone develop with the same understanding.</p>
+    <p><span class="label">Action</span>I first drew only the smallest process — read the color sensor, process the value, drive the wheels — and the whole team implemented it. I then added the processing for each difficult section to grow the full design, and expressed the hardest part, switching between processes, with a switch statement. I was responsible for the overall design and for the section where the robot carries an object to a target with no line.</p>
+  </div>
 
+  <div class="step">
+    <h3>3. A disagreement over the route</h3>
+    <p><span class="label">Challenge</span>For the figure-eight loop, the team split between Route 1 (following the line) and Route 2 (ignoring the line and taking the shortest path).</p>
+    <p><span class="label">Thinking</span>Even opinions based on intuition have reasons that can be put into words. Comparing both routes on the same diagram would give the discussion a common basis.</p>
+    <p><span class="label">Action</span>I drew both routes on the design diagram, marked the points where the robot could derail, and proposed comparing them by time, derailment-risk points and implementation difficulty. Route 1 was slower but had fewer risks, so it could finish reliably within the time limit; the whole team agreed to adopt it.</p>
+    <table class="simple">
+      <tr><th></th><th>Route 1 (adopted)</th><th>Route 2</th></tr>
+      <tr><td>Time</td><td>Slower</td><td>Faster</td></tr>
+      <tr><td>Derailment-risk points</td><td>4</td><td>9</td></tr>
+      <tr><td>Implementation</td><td>Easy</td><td>Hard</td></tr>
+    </table>
+  </div>
 
+  <div class="step">
+    <h3>4. Turning a derailment into the next year's design</h3>
+    <p><span class="label">Challenge</span>The robot completed the course in practice but derailed in the competition.</p>
+    <p><span class="label">Thinking</span>Instead of patching it on the spot, I listed what differed between practice and the competition: a larger battery swapped in after a weight check shifted the center of gravity; the way the mat was laid and the surface beneath it changed the friction so the robot over-turned; and yellowish venue lighting changed the color sensor readings. All of these came from tuning too closely to our practice environment.</p>
+    <p><span class="label">Action</span>The next year I took charge of the double loop and built changing conditions into the design from the start.</p>
+    <ul>
+      <li>I divided the course into eight scenes, switching the driving method and end condition for each. Scene information is managed in one list, and the driving class is abstract, so scenes can be added or the course changed easily.</li>
+      <li>Anticipating color misdetection under different lighting, a scene ends only after a distance condition is met and the color has been detected a set number of times. PID control guards against drifting off the line through inertia.</li>
+      <li>When the robot went off course at the blue line where it switches edges, I investigated the cause from the sensor's brightness values and inserted a turning motion before switching. The way to stop the turn and the left-right motor difference were chosen by testing on the course.</li>
+    </ul>
+    <table class="simple">
+      <tr><th>How to stop the turn</th><th>Successes / 5</th></tr>
+      <tr><td>By distance traveled</td><td>5</td></tr>
+      <tr><td>By detecting white on the other side</td><td>3</td></tr>
+    </table>
+    <table class="simple">
+      <tr><th>Left-right motor difference</th><th>2</th><th>4</th><th>6</th><th>8</th></tr>
+      <tr><td>After switching</td><td>Off course</td><td>Wobbles</td><td>Stable</td><td>Wobbles</td></tr>
+    </table>
+  </div>
 
-  <h2>Background & Challenges</h2>
-  <p>
-    In robot control, achieving stable operation is challenging
-    due to factors such as real-time constraints and sensor noise.
-    In addition, because the COVID-19 pandemic interrupted knowledge transfer within the laboratory,
-    there was almost no prior knowledge about the competition available in our lab.
-    Therefore, I had to independently study robotics control and related technologies from scratch.
-  </p>
-
-
-
-
-
-
-  <h2>Approach</h2>
-  <p>
-    I created system designs using UML
-    to organize the overall software architecture.
-    Based on these designs,
-    I implemented programs that controlled the robot using sensor information,
-    repeatedly testing and improving the system to enhance performance and accuracy.
-  </p>
-
-  <p>
-    In addition, we emphasized role sharing and communication within the team,
-    working to quickly share issues and implement improvements.
-  </p>
-
-  
-
-    <div class="figure">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/qJIruw_DQHg?si=nBfgjPWEZsaWlp8N" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      
-      <p>
-        Video 1: Robot driving demonstration (Viewpoint 1)
-      </p>
-    </div>
-
-    <div class="figure">
-       <iframe width="451" height="802" src="https://www.youtube.com/embed/y_-Y31C6I7Q" title="ETrobo2" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      
-      <p>
-        Video 2: Robot driving demonstration (Viewpoint 2)
-      </p>
-    </div>
-
-  
+  <div class="figure">
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/qJIruw_DQHg?si=nBfgjPWEZsaWlp8N" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <p>Video 1: Robot driving demonstration (Viewpoint 1)</p>
+  </div>
+  <div class="figure">
+    <iframe width="451" height="802" src="https://www.youtube.com/embed/y_-Y31C6I7Q" title="ETrobo2" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <p>Video 2: Robot driving demonstration (Viewpoint 2)</p>
+  </div>
 
   <div class="figure">
     <iframe src="../images/PRI_124_TK217.pdf" width="100%" height="600px"></iframe>
-    <p>
-      Document 1: UML model diagram actually submitted
-      (created in a different year from the videos above, so the robot behavior differs)
-    </p>
+    <p>Document 1: UML model diagram actually submitted (double loop; created in a different year from the videos above, so the robot behavior differs)</p>
   </div>
 
-
-
-
-
-
   <h2>Results</h2>
+  <p class="result">7th place, Kansai-Hokuriku region</p>
   <p>
-    We achieved stable robot control based on systematic design
-    and contributed to completing the competition tasks successfully.
-    In addition, I gained practical experience in the model-based development process,
-    and our team achieved 7th place in the Kansai-Hokuriku regional competition.
+    Starting from zero knowledge, our team placed 7th in the Kansai-Hokuriku region in our first year.
+    The following year, we submitted a UML model of the double-loop design that anticipated the causes of the derailment.
   </p>
-
-
-
-
-
 
   <h2>What I Learned</h2>
   <p>
-    Through this experience,
-    I learned that system design before implementation
-    has a significant impact on software quality and stability.
-    I also realized the importance of information sharing
-    and role allocation in team development.
+    I learned that even on an unfamiliar problem, a team can move in one direction by breaking the work into small pieces, building something first, and comparing options visually while improving step by step.
+    I also realized that confirming why something failed and building it into the next design is what moves a team beyond ad-hoc fixes.
   </p>
-
-
 
   <a href="../index.html">← Back</a>
 </section>
-
-
-
 
 <script>
 function switchLang(lang) {

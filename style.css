@@ -101,3 +101,53 @@ width: 100%;
   border-radius: 5px;
   cursor: pointer;
 }
+/* 考えたこと・行動を追えるようにする段落 */
+.tags{
+  margin: 10px 0 20px;
+}
+.tags span{
+  display: inline-block;
+  background: #e8edf2;
+  color: #2c3e50;
+  border-radius: 4px;
+  padding: 2px 10px;
+  margin: 3px 4px 3px 0;
+  font-size: 14px;
+}
+.step{
+  background: white;
+  border-left: 4px solid #2c3e50;
+  padding: 6px 20px 10px;
+  margin: 20px 0;
+  border-radius: 0 8px 8px 0;
+}
+.step h3{
+  margin: 12px 0 8px;
+}
+.step .label{
+  display: inline-block;
+  min-width: 6em;
+  font-weight: bold;
+  color: #2c3e50;
+}
+.result{
+  font-size: 18px;
+  font-weight: bold;
+  color: #2c3e50;
+}
+table.simple{
+  border-collapse: collapse;
+  margin: 16px 0;
+  background: white;
+}
+table.simple th, table.simple td{
+  border: 1px solid #ccc;
+  padding: 6px 12px;
+  text-align: center;
+}
+table.simple th{
+  background: #eef2f5;
+}
+ul.timeline{
+  line-height: 1.9;
+}

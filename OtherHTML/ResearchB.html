@@ -17,57 +17,47 @@
   </header>
 
   <section class="ja">
-    
+
     <h2>概要</h2>
     <p>
-      高齢者の転倒リスク低減を目的として、
-      加速度センサを用いた歩行バランス識別の研究に取り組んだ。
-      機械学習モデルの精度向上のため、
-      分類境界付近に擬似データを生成する手法を提案した。
+      高齢者の転倒リスク低減を目的として、加速度センサを用いた歩行バランスの識別に取り組んだ。
+      精度が伸びない原因を分類境界付近のデータ不足に特定し、その付近の擬似データを生成することで、分類精度を58.43%から65.60%に上げた。
     </p>
-
-
-   
-    <h2>背景・課題</h2>
-    <p>
-      高齢化社会において転倒事故の増加が問題となっており、
-      バランス能力の定量的評価が求められている。
-      しかし、実データのみでは分類境界付近のデータが不足し、
-      識別精度が低下する課題があった。
-    </p>
-
-
-    <h2>取り組み</h2>
-    <p>
-      加速度センサで取得したデータをもとに機械学習モデルを構築し、
-      データ分布を分析した。
-      その上で、分類境界付近のデータを補完するために擬似データを生成し、
-      モデルの学習に活用した。
-    </p>
-
-    <h2>成果</h2>
-    <p>
-      擬似データ生成によって分類精度の向上を達成し、
-      研究成果を<a href="https://www.ipsj.or.jp/event/taikai/88/WEB/data/pdf/4ZK-06.html">情報処理学会全国大会</a>
-      と<a href="https://www.kansai-u.ac.jp/ordist/sentansympo/program/session14.html">関西大学先端科学技術シンポジウム</a>
-      にて発表した。
-
-      
-    </p>
-    <div class="figure">
-    <iframe src="../images/IPSJ_PP.pdf" width="100%" height="600px"></iframe>
-    <p>資料１：実際に発表したパワポのpdf資料</p>
+    <div class="tags">
+      <span>Python</span><span>scikit-learn</span><span>機械学習（分類）</span><span>センサデータ分析</span><span>擬似データ生成</span>
     </div>
 
+    <h2>背景・課題</h2>
+    <p>
+      高齢化にともない転倒事故が増え、バランス能力を定量的に評価する手段が求められている。
+      加速度センサで取得したデータから歩行バランスを機械学習で分類したが、識別精度が伸びなかった。
+    </p>
+
+    <h2>考えたこと・行動したこと</h2>
+    <div class="step">
+      <h3>モデルを替える前に、何が足りないのかを調べる</h3>
+      <p><span class="label">考えたこと</span>精度が出ないときにモデルを替えても、原因がデータ側にあれば解決しない。まず、どこで誤っているのかを調べることにした。</p>
+      <p><span class="label">行動</span>データの分布を分析すると、分類の境界付近のデータが不足していることが分かった。そこで、境界付近を補う擬似データを生成し、モデルの学習に用いた。</p>
+      <p><span class="label">結果</span>分類精度が58.43%から65.60%に向上した（+7.2ポイント）。</p>
+    </div>
+
+    <h2>学会発表</h2>
+    <ul class="timeline">
+      <li>2026年3月　<a href="https://www.ipsj.or.jp/event/taikai/88/WEB/data/pdf/4ZK-06.html">情報処理学会 第88回全国大会</a>（口頭発表、講演番号4ZK-06）</li>
+      <li>2026年1月　<a href="https://www.kansai-u.ac.jp/ordist/sentansympo/program/session14.html">関西大学 先端科学技術シンポジウム</a>（口頭発表、セッション14）</li>
+      <li>2025年11月　土木学会 安全問題討論会（口頭発表、<a href="Award.html">審査員特別賞</a>）</li>
+    </ul>
+    <div class="figure">
+      <iframe src="../images/IPSJ_PP.pdf" width="100%" height="600px"></iframe>
+      <p>資料１：実際に発表したパワポのpdf資料</p>
+    </div>
 
     <h2>得られた学び</h2>
     <p>
-      本研究を通じて、モデル精度向上にはデータ設計が重要であることを学んだ。
-      また、研究成果を社会課題と結び付けることで、
-      技術の実用性を高める視点を身につけた。
+      精度を上げるにはモデルの工夫よりも、どのデータが足りないのかを先に特定することが効くと学んだ。
+      うまくいかないときに、闇雲に改良する前に原因を測るこの進め方は、修士研究でも続けている。
+      また、研究成果を建設現場の安全管理という社会課題に結び付けることで、技術の使い道を広げる視点を得た。
     </p>
-
-    
 
     <a href="../index.html">← 戻る</a>
   </section>
@@ -77,79 +67,47 @@
 
   <h2>Overview</h2>
   <p>
-    To help reduce fall risks among older adults,
-    I conducted research on walking balance classification using acceleration sensors.
-    In order to improve the accuracy of machine learning models,
-    I proposed a method for generating synthetic data near classification boundaries.
+    To help reduce fall risks among older adults, I worked on classifying walking balance from acceleration sensor data.
+    I identified the cause of low accuracy as a shortage of data near the classification boundary, and by generating synthetic data there, raised classification accuracy from 58.43% to 65.60%.
   </p>
-
-
-
-
-
-  <h2>Background & Challenges</h2>
-  <p>
-    In aging societies, the increase in fall accidents has become a significant issue,
-    creating a demand for quantitative evaluation of balance ability.
-    However, using only real-world data resulted in insufficient samples near classification boundaries,
-    leading to lower classification accuracy.
-  </p>
-
-
-
-
-
-  <h2>Approach</h2>
-  <p>
-    I built machine learning models based on data collected from acceleration sensors
-    and analyzed the data distribution.
-    To address the lack of samples near classification boundaries,
-    I generated synthetic data and incorporated it into the model training process.
-  </p>
-
-
-
-
-
-  <h2>Results</h2>
-  <p>
-    The use of synthetic data improved classification accuracy,
-    and the research results were presented at the
-    <a href="https://www.ipsj.or.jp/event/taikai/88/WEB/data/pdf/4ZK-06.html">
-      IPSJ National Convention
-    </a>
-    and the
-    <a href="https://www.kansai-u.ac.jp/ordist/sentansympo/program/session14.html">
-      Kansai University Symposium on Advanced Science and Technology.
-    </a>
-  </p>
-
-  <div class="figure">
-    <iframe src="../images/IPSJ_PP.pdf" width="100%" height="600px"></iframe>
-    <p>
-      Document 1: PDF slides actually used for the presentation
-    </p>
+  <div class="tags">
+    <span>Python</span><span>scikit-learn</span><span>Machine Learning (Classification)</span><span>Sensor Data Analysis</span><span>Synthetic Data Generation</span>
   </div>
 
+  <h2>Background &amp; Challenges</h2>
+  <p>
+    As society ages, falls are increasing and there is demand for a quantitative way to assess balance.
+    I classified walking balance from acceleration sensor data with machine learning, but the accuracy would not improve.
+  </p>
 
+  <h2>How I Thought and Acted</h2>
+  <div class="step">
+    <h3>Find out what is missing before changing the model</h3>
+    <p><span class="label">Thinking</span>If the cause lies in the data, switching models will not fix it. I decided to first find out where the model was making mistakes.</p>
+    <p><span class="label">Action</span>Analyzing the data distribution showed that samples near the classification boundary were scarce. I generated synthetic data to fill that region and used it in training.</p>
+    <p><span class="label">Result</span>Classification accuracy rose from 58.43% to 65.60% (+7.2 points).</p>
+  </div>
 
-
+  <h2>Presentations</h2>
+  <ul class="timeline">
+    <li>Mar 2026 — <a href="https://www.ipsj.or.jp/event/taikai/88/WEB/data/pdf/4ZK-06.html">IPSJ 88th National Convention</a> (oral, 4ZK-06)</li>
+    <li>Jan 2026 — <a href="https://www.kansai-u.ac.jp/ordist/sentansympo/program/session14.html">Kansai University Symposium on Advanced Science and Technology</a> (oral, Session 14)</li>
+    <li>Nov 2025 — JSCE Symposium on Safety Problems (oral, <a href="Award.html">Special Jury Award</a>)</li>
+  </ul>
+  <div class="figure">
+    <iframe src="../images/IPSJ_PP.pdf" width="100%" height="600px"></iframe>
+    <p>Document 1: PDF slides actually used for the presentation</p>
+  </div>
 
   <h2>What I Learned</h2>
   <p>
-    Through this research,
-    I learned that data design plays an important role in improving model accuracy.
-    In addition, by connecting research outcomes to real social issues,
-    I developed a perspective focused on enhancing the practical applicability of technology.
+    I learned that identifying which data is missing works better than refining the model.
+    I have continued this approach — measuring the cause before adding more changes — in my master's research.
+    By connecting the results to safety management at construction sites, I also gained a perspective on broadening how technology can be used.
   </p>
-
-
-
 
   <a href="../index.html">← Back</a>
 </section>
-
-
 
 <script>
 function switchLang(lang) {

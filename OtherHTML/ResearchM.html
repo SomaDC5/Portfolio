@@ -2,14 +2,14 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>急傾斜地崩壊危険区域の抽出（修士）</title>
+  <title>急傾斜地崩壊危険区域の自動抽出（修士）</title>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
   <header>
-    <h1 class="ja">急傾斜地崩壊危険区域の抽出（修士）</h1>
-    <h1 class="en">Extraction of Landslide Risk Areas (Master’s Research)</h1>
+    <h1 class="ja">急傾斜地崩壊危険区域の自動抽出（修士）</h1>
+    <h1 class="en">Automatic Extraction of Steep Slope Warning Areas (Master’s Research)</h1>
 <div class="lang-btn">
   <button onclick="switchLang('jp')">日本語</button>
   <button onclick="switchLang('en')">EN</button>
@@ -17,80 +17,86 @@
   </header>
 
   <section class="ja">
-    
+
     <h2>概要</h2>
     <p>
-      本研究では、深層学習を用いて土砂災害リスクを予測し、ハザードマップを生成する手法の開発に取り組んでいる。
-      近年増加する自然災害に対し、従来のハザードマップ作成方法では対応しきれない課題があり、
-      より動的かつ柔軟にリスクを評価できる手法が求められている。
-      地形データなどの複数の情報を統合し、災害発生リスクを高精度に可視化することで、
-      防災・減災への貢献を目的としている。
+      地形（傾斜量図）と航空写真という性質の異なる画像を統合する深層学習で、急傾斜地崩壊危険区域の候補地を自動で絞り込む研究に取り組んでいる。
+      構造の工夫だけでは精度が伸びない壁に当たったが、何が効いていないのかを測ることで原因を特定し、精度を改善した。
+      成果はFSS2026と、国際会議SCIS &amp; ISIS 2026（英語口頭発表）で発表した。
     </p>
-
-
-   
-    <h2>背景・課題</h2>
-    <p>
-      土砂災害警戒区域を指定するにあたって、土砂災害防止対策基本指針の作成、基礎調査の実施が必要になり簡単ではない。
-      特に基礎調査において土砂災害防止法によって、概ね5年毎に土砂災害のおそれの箇所について必要な基礎調査を行うこととされており、
-      専門家の手作業で地形改変が確認される箇所については、現地での詳細調査を行なっており、かなりの時間・費用・労力がかかる。
-      増加する自然災害に対し、土砂災害警戒区域を更新するために、労力やコストを削減することが喫緊の課題となっている。
-
-    </p>
-
-    
-    <h2>取り組み</h2>
-    <p>
-      本研究では、地形データなどの多様な情報を統合し、
-      深層学習モデル（U-Net）を用いて崩壊危険区域の抽出を行なった。
-      図1に入力データを標高データとした単一入力モデルの際の本研究の入出力を示す。
-      また、精度向上を図るため地理情報である標高データと航空写真などのマルチインプットによるマルチエンコーダ学習によって、
-      地形の傾斜や水の流れといった空間的特徴を学習できるモデル構築を行った。
-    </p>
-
-    <p>
-      また、データの偏りや不足による精度低下を防ぐため、
-      データ拡張や前処理の工夫を行い、モデルの汎化性能を向上させた。
-      特に、セグメンテーションモデルでは画像境界付近の精度が悪化するため、その領域を外してスライドウィンドウさせて統合することで
-      高精度な広域のハザードマップを生成した。
-    </p>
-    <div class="figure">
-      <img src="../images/ResearchM_1.png" alt="急傾斜地崩壊危険区域">
-      <p>図1：U-Netへの入出力図
-      </p>
+    <div class="tags">
+      <span>Python</span><span>PyTorch</span><span>U-Net（セマンティックセグメンテーション）</span><span>マルチモーダル画像解析</span><span>評価指標の設計</span>
     </div>
 
-
-
-    
-    <h2>成果</h2>
+    <h2>背景・課題</h2>
     <p>
-      複数データを統合した深層学習モデルにより、
-      災害リスクの空間的分布を高精度に予測することが可能となった。
-      従来手法では捉えきれなかった細かな地形特性を反映したリスク評価が実現できた。
+      2024年の土砂災害は1,433件で、そのうち崖崩れが1,074件と最多である。
+      危険区域の指定は、地形図と航空写真から候補地を人手で洗い出す作業から始まるが、対象は一辺573 mのタイルにして広島県だけで38,148枚、島根県で24,569枚に及ぶ。
+      概ね5年ごとの更新が義務づけられており、調査にかかる時間と費用が課題になっている。
+    </p>
+    <p>
+      最終判断は人が行うため、自動抽出に求められるのは置き換えではなく絞り込みであり、見落としを減らすことに価値があると考えた。
     </p>
 
+    <h2>考えたこと・行動したこと</h2>
+
+    <div class="step">
+      <h3>1. 性質の違う画像を、混ぜずに学習させる</h3>
+      <p><span class="label">考えたこと</span>傾斜量図（1チャンネル）と航空写真（3チャンネル）は、値の範囲も意味も違う。浅い層で混ぜると、それぞれの持つ情報が埋もれると考えた。</p>
+      <p><span class="label">行動</span>二つの画像を独立した2本の符号化器に通す統合入力型のU-Netを用いた。地形が急かどうかを、写真が人家があるかどうかを担い、写真を加えると再現率と適合率がともに上がった（画素F値 0.6016 → 0.6914）。</p>
+      <div class="figure">
+        <img src="../images/ResearchM_input.png" alt="入力データの例">
+        <p>図1：入力データの例（左から傾斜量図、航空写真、正解の危険区域）</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3>2. 評価の物差しから設計する</h3>
+      <p><span class="label">考えたこと</span>防災行政が知りたいのは、何画素を正しく塗れたかではなく、何箇所を見つけたかである。物差しの設計が結論を左右すると考えた。</p>
+      <p><span class="label">行動</span>区域を一件として数える箇所数評価を主な指標にし、予測と正解の対応づけには、実際の運用での見落としを捉えられる被覆率による方式を自ら設計した。対応づけの方式を変えるだけで箇所F値は0.53から0.67まで動くことも確かめた。</p>
+    </div>
+
+    <div class="step">
+      <h3>3. 行き詰まり：構造を変えても精度が動かない</h3>
+      <p><span class="label">課題</span>構造6種、内部の改良8種、損失関数の操作3点の計17通りを試したが、すべて同じ構成を学習し直したときのゆらぎ幅（0.0071）の中に収まった。</p>
+      <p><span class="label">考えたこと</span>闇雲に改良を重ねても伸びない。改良を重ねるのをやめて、何が効いていないのかを測ることにした。</p>
+      <p><span class="label">行動</span>箇所数評価で誤りを分析すると、確率に変換した出力は、的中も誤検出もともに1.0に張り付いて区別できなかった。ところが変換前の値（ロジット）では、中央値が41.3対26.9と明確に分かれていた。モデルは内部で区別できていたのに、最後の変換がその情報を捨てていたことが分かった。</p>
+    </div>
+
+    <div class="step">
+      <h3>4. 捨てられていた情報を拾い直す</h3>
+      <p><span class="label">行動</span>一段目の検出器はそのままに、検出した各領域の形、周辺の地形、ロジットから、残すか捨てるかだけを判断する二段目のCNNを加えた。モデル全体を作り直すのではなく、捨てられていた情報を拾い直す方針である。</p>
+      <p><span class="label">結果</span>箇所F値（広島テスト）が 0.7071 → 0.7525 に向上した。ゆらぎ幅の約6.4倍の改善である。</p>
+      <div class="figure">
+        <img src="../images/ResearchM_result.png" alt="二段目で外れを捨てる前後">
+        <p>図2：二段目で外れの領域を捨てる前後の例（緑＝的中、赤＝外れ、青＝見逃し）</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <img src="../images/ResearchM_1.png" alt="急傾斜地崩壊危険区域">
+      <p>図3：U-Netへの入出力図（標高データを入力とした単一入力モデル）</p>
+    </div>
+
+    <h2>学会発表</h2>
+    <ul class="timeline">
+      <li>2026年11月　SCIS &amp; ISIS 2026（国際会議・英語口頭発表）「Extraction of steep slope warning areas using multi-input deep learning」</li>
+      <li>2026年9月　FSS2026 ファジィシステムシンポジウム（口頭発表）「異種画像データの統合入力型深層学習を用いた急傾斜地崩壊危険区域の抽出」</li>
+    </ul>
+
+    <h2>今後の展望</h2>
     <p>
-      また、可視化されたハザードマップは、
-      防災対策や意思決定に活用可能な形で提示することができ、
-      社会実装に向けた有効性を確認した。
+      二段目は外れを捨てる役割なので、到達できる上限は一段目の再現率で決まる（F = 2R/(1+R) = 0.8793）。
+      0.7525はまだその途中にあり、一段目の再現率を上げれば上限ごと押し上げられる。
+      今後は一段目と二段目を両輪で改善しつつ、どこを見れば足りるかを担当者が判断できる出力の形を検証する。
+      また、説明可能AIを使い、予測が似ている地域ごとにまとめることで、実地調査の回数を減らせるかも検証したい。
     </p>
 
-
-    
     <h2>得られた学び</h2>
     <p>
-      本研究を通じて、深層学習モデルの精度向上だけでなく、
-      データの質や前処理、設計が結果に大きく影響することを学んだ。
+      うまくいかないときは、闇雲に改良する前に何が効いていないのかを測る。
+      物差しの設計と原因の特定が、モデルの工夫以上に結果を左右することを学んだ。
     </p>
-
-    <p>
-      また、防災分野においては、単に予測精度が高いだけでなく、
-      結果の解釈性や説明可能性が重要であることを実感した。
-      そのため、今後は因果関係の理解や説明可能AIの導入を視野に入れ、
-      より実社会で活用されるモデルの構築を目指している。
-    </p>
-
 
     <a href="../index.html">← 戻る</a>
   </section>
@@ -100,111 +106,86 @@
 
   <h2>Overview</h2>
   <p>
-    In this research, I am developing a method for predicting landslide disaster risks
-    and generating hazard maps using deep learning.
-    As natural disasters have increased in recent years,
-    conventional hazard map generation methods have become insufficient,
-    creating a need for more dynamic and flexible approaches to risk assessment.
-    By integrating multiple types of information, including terrain data,
-    this research aims to visualize disaster risks with high accuracy
-    and contribute to disaster prevention and mitigation.
+    I am developing a deep learning method that narrows down candidate steep slope warning areas by combining two very different kinds of images: slope maps and aerial photographs.
+    After hitting a wall where architectural changes no longer improved accuracy, I identified the cause by measuring what was not working, and improved the results.
+    This work was presented at FSS2026 and, in English, at the international conference SCIS &amp; ISIS 2026.
   </p>
+  <div class="tags">
+    <span>Python</span><span>PyTorch</span><span>U-Net (Semantic Segmentation)</span><span>Multimodal Image Analysis</span><span>Designing Evaluation Metrics</span>
+  </div>
 
-
-
-
-
-  <h2>Background & Challenges</h2>
+  <h2>Background &amp; Challenges</h2>
   <p>
-    Designating landslide hazard areas requires the creation of basic disaster prevention policies
-    and detailed field investigations,
-    making the process highly complex.
-    In particular, under the Sediment Disaster Prevention Act,
-    fundamental investigations of potentially hazardous areas must generally be conducted every five years.
-    Areas where terrain modifications are detected require detailed on-site inspections by experts,
-    resulting in significant costs, labor, and time.
-    As natural disasters continue to increase,
-    reducing the labor and cost required to update landslide hazard areas
-    has become an urgent issue.
+    In 2024 there were 1,433 sediment disasters in Japan, of which cliff collapses were the most common at 1,074.
+    Designating warning areas starts with people manually screening candidate sites from topographic maps and aerial photographs; in tiles 573 m on a side, that is 38,148 tiles for Hiroshima Prefecture alone and 24,569 for Shimane.
+    Updates are required roughly every five years, and the time and cost of the surveys are a growing problem.
   </p>
-
-
-
-
-
-  <h2>Approach</h2>
   <p>
-    In this research, I integrated various types of information, including terrain data,
-    and used a deep learning model (U-Net)
-    to extract landslide risk areas.
-    Figure 1 shows the input and output of the study
-    when using elevation data as the single input to the model.
-    In addition, to improve accuracy,
-    I developed a multi-encoder learning model
-    that integrates multiple inputs such as elevation data and aerial imagery,
-    enabling the model to learn spatial features
-    including terrain slope and water flow patterns.
+    Because people make the final decision, automatic extraction should narrow down candidates rather than replace experts, so reducing missed areas is what matters most.
   </p>
 
-  <p>
-    Furthermore, to prevent accuracy degradation caused by data imbalance and insufficient data,
-    I applied data augmentation and preprocessing techniques
-    to improve the model’s generalization performance.
-    In particular, because segmentation models tend to show lower accuracy near image boundaries,
-    I excluded those boundary regions and integrated predictions using a sliding-window approach,
-    enabling the generation of highly accurate large-scale hazard maps.
-  </p>
+  <h2>How I Thought and Acted</h2>
+
+  <div class="step">
+    <h3>1. Learning from different images without mixing them</h3>
+    <p><span class="label">Thinking</span>A slope map (1 channel) and an aerial photo (3 channels) differ in both value range and meaning. Mixing them in early layers would bury the information each one carries.</p>
+    <p><span class="label">Action</span>I used a multi-input U-Net that passes the two images through two independent encoders. The terrain tells whether a slope is steep and the photo whether there are houses; adding the photo raised both recall and precision (pixel F-score 0.6016 → 0.6914).</p>
+    <div class="figure">
+      <img src="../images/ResearchM_input.png" alt="Example input data">
+      <p>Figure 1: Example input (slope map, aerial photo, and ground-truth warning area)</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>2. Designing from the evaluation metric</h3>
+    <p><span class="label">Thinking</span>What disaster-prevention authorities need to know is not how many pixels were correct, but how many sites were found. How the metric is designed determines the conclusion.</p>
+    <p><span class="label">Action</span>I made site-count evaluation, which counts each area as one case, the main metric, and designed my own coverage-based matching between prediction and ground truth so that missed areas in real operation are captured. I confirmed that changing only the matching method moves the site F-score from 0.53 to 0.67.</p>
+  </div>
+
+  <div class="step">
+    <h3>3. A wall: architecture changes made no difference</h3>
+    <p><span class="label">Challenge</span>I tried 17 variations — 6 architectures, 8 internal improvements and 3 loss-function changes — but every result stayed within the fluctuation range from simply retraining the same model (0.0071).</p>
+    <p><span class="label">Thinking</span>Adding more changes blindly would not help. I stopped modifying the model and set out to measure what was not working.</p>
+    <p><span class="label">Action</span>Analyzing errors with the site-count metric showed that after conversion to probabilities, both hits and false detections were saturated at 1.0 and could not be told apart. Before conversion (logits), however, their medians were clearly separated at 41.3 vs. 26.9. The model could distinguish them internally, but the final conversion was discarding that information.</p>
+  </div>
+
+  <div class="step">
+    <h3>4. Recovering the discarded information</h3>
+    <p><span class="label">Action</span>Keeping the first-stage detector unchanged, I added a second-stage CNN that only decides whether to keep or discard each detected region, using its shape, the surrounding terrain and its logits — recovering the information that had been thrown away instead of rebuilding the whole model.</p>
+    <p><span class="label">Result</span>The site F-score (Hiroshima test set) improved from 0.7071 to 0.7525, about 6.4 times the fluctuation range.</p>
+    <div class="figure">
+      <img src="../images/ResearchM_result.png" alt="Before and after the second stage">
+      <p>Figure 2: Before and after discarding false regions in the second stage (green = hit, red = false detection, blue = missed)</p>
+    </div>
+  </div>
 
   <div class="figure">
     <img src="../images/ResearchM_1.png" alt="Landslide Hazard Area">
-    <p>
-      Figure 1: Input and output structure of the U-Net model
-    </p>
+    <p>Figure 3: Input and output of the U-Net (single-input model using elevation data)</p>
   </div>
 
+  <h2>Presentations</h2>
+  <ul class="timeline">
+    <li>Nov 2026 — SCIS &amp; ISIS 2026 (international conference, oral presentation in English): "Extraction of steep slope warning areas using multi-input deep learning"</li>
+    <li>Sep 2026 — FSS2026 Fuzzy System Symposium (oral presentation)</li>
+  </ul>
 
-
-
-
-  <h2>Results</h2>
+  <h2>Future Work</h2>
   <p>
-    By integrating multiple types of data into a deep learning model,
-    it became possible to predict the spatial distribution of disaster risks with high accuracy.
-    The proposed method successfully captured detailed terrain characteristics
-    that conventional approaches could not fully represent.
+    Because the second stage only discards false regions, its upper bound is set by the first stage's recall (F = 2R/(1+R) = 0.8793).
+    0.7525 is still on the way there, and raising the first stage's recall lifts the upper bound itself.
+    I plan to improve both stages together and test output formats that let staff judge where they need to look.
+    I also want to examine whether explainable AI can group regions with similar predictions to reduce the number of field surveys.
   </p>
-
-  <p>
-    In addition, the generated hazard maps could be presented
-    in a form applicable to disaster prevention measures and decision-making,
-    confirming the potential for real-world implementation.
-  </p>
-
-
-
-
 
   <h2>What I Learned</h2>
   <p>
-    Through this research,
-    I learned that improving deep learning model accuracy
-    depends not only on the model architecture itself,
-    but also heavily on data quality, preprocessing, and dataset design.
+    When something is not working, measure what is not working before adding more changes.
+    I learned that designing the metric and identifying the cause can matter more than refining the model.
   </p>
-
-  <p>
-    Furthermore, in the disaster prevention field,
-    I realized that interpretability and explainability are just as important as prediction accuracy.
-    Therefore, I aim to further improve the model
-    by incorporating causal analysis and explainable AI techniques,
-    with the goal of creating systems that can be more effectively utilized in real-world society.
-  </p>
-
 
   <a href="../index.html">← Back</a>
 </section>
-
-
 
 <script>
 function switchLang(lang) {
